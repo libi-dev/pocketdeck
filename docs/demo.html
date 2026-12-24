@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PocketDeck • A three-device test run</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b30;color:#f1f7ff;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1136px;margin:auto;padding:22px 28px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:22px}b{font-size:20px}small{font-size:13px;color:#afc5da}
+header span,#counter{font-weight:650;font-size:13px;letter-spacing:1.2px;color:#83f0d9}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.7px;margin:4px 0}
+p{color:#c4d4e7;max-width:785px;margin:0 0 18px}button{background:#243957;color:white;border:1px solid #49637f;font:inherit;font-weight:600;cursor:pointer;border-radius:9px;padding:9px 18px}button:hover,button:focus-visible{border-color:white}button:disabled{opacity:.5;cursor:auto}
+#next{background:#8cf2d9;border-color:#8cf2d9;color:#10253e}img{width:100%;display:block;border-radius:12px;border:1px solid #344866;max-height:68vh;object-fit:contain;background:#132139}
+footer{margin:15px 0}.controls{display:flex;gap:9px}progress{height:6px;width:100%;accent-color:#8cf2d9;display:block;margin-bottom:13px}
+@media(max-width:600px){main{padding:18px}header{margin-bottom:12px}button{font-size:14px}nav{margin-bottom:12px}}
+</style>
+</head>
+<body><main>
+<header><b>PocketDeck &nbsp; <small>Windows preview</small></b><span>OFFLINE DEMO</span></header>
+<nav><div aria-live="polite"><span id="counter"></span><h1 id="title"></h1></div>
+<div class="controls"><button id="prev">Back</button><button id="next">Next →</button></div></nav>
+<p id="caption"></p><progress max="6" value="1" aria-label="Demo progress"></progress>
+<img id="screen" alt="PocketDeck sample workspace">
+<footer><small>Rendered from the Windows app with synthetic devices and a simulated APK.</small><small>Use ← and → to navigate.</small></footer>
+</main>
+<script>
+const scenes=[
+['devices','Choose three devices','A phone is already running. The compact phone and tablet are stopped. A fourth emulator is running outside the selection.'],
+['running','Install on the open phone','PocketDeck checks the device name before installing orbit-debug.apk. The phone was open before this run, so it stays open.'],
+['second','Start only what you need','The first install finished. The queue starts the compact device, waits for it to boot and installs the same APK.'],
+['third','Reuse the free slot','After stopping the compact device, the queue starts the tablet. Both devices that were already running stay open.'],
+['result','Return to the original lineup','All three simulated installs finished. The two devices started by the queue have shut down. The unselected devices are unchanged.'],
+['activity','Review each result','The Activity view records which devices started, which installs succeeded and which emulators stopped. These messages stay in memory.']
+];
+let index=0;
+const $=id=>document.getElementById(id);
+function show(i){
+ index=(i+scenes.length)%scenes.length;
+ const [file,title,note]=scenes[index];
+ $('counter').textContent='STEP '+(index+1)+' / '+scenes.length;
+ $('title').textContent=title;
+ $('caption').textContent=note;
+ $('screen').src=file+'.png';
+ $('screen').alt=title+'. '+note;
+ $('prev').disabled=index===0;
+ $('next').textContent=index===5?'Replay ↻':'Next →';
+ document.querySelector('progress').value=index+1;
+}
+$('prev').onclick=()=>show(index-1);
+$('next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'&&index>0)show(index-1);
+ if(e.key==='ArrowRight')show(index+1);
+});
+show(0);
+</script>
+</body></html>
